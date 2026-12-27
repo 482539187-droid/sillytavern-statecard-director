@@ -1,0 +1,11 @@
+{
+  "display_name": "状态卡（本地半自动）",
+  "loading_order": 120,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "css": "style.css",
+  "author": "Local DSH helper",
+  "version": "0.1.0",
+  "homePage": "https://github.com/482539187-droid/sillytavern-statecard-director"
+}

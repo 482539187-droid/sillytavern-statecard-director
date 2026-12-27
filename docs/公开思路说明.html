@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>状态卡与本地副导演 · 公开思路说明</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "Segoe UI", "Noto Sans SC", sans-serif; color: #17332f; background: #0e2422; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #f7f4ec; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .inner { position: absolute; inset: 0; padding: 16mm 16mm 13mm; display: flex; flex-direction: column; }
+  .topline { display: flex; align-items: center; justify-content: space-between; color: #6d837d; font-size: 8pt; letter-spacing: .1em; font-weight: 600; }
+  .kicker { display: inline-flex; align-items: center; gap: 2mm; background: #dcefe7; color: #116b58; border-radius: 999px; padding: 1.6mm 3.4mm; font-size: 8.5pt; letter-spacing: .06em; }
+  .topline .dot { width: 2.4mm; height: 2.4mm; border-radius: 50%; background: #e3a84a; display: inline-block; }
+  h2 { font-size: 25pt; line-height: 1.32; margin: 5mm 0 3mm; letter-spacing: -.015em; font-weight: 800; color: #102d29; }
+  h2 em { font-style: normal; color: #1b8c76; }
+  h3 { font-size: 13.5pt; margin: 0 0 2mm; color: #153f38; font-weight: 700; }
+  p { margin: 0 0 2.8mm; font-size: 10.5pt; line-height: 1.78; color: #294842; }
+  strong { color: #0f3d36; }
+  .muted { color: #6d837d; }
+  .accent { color: #1b8c76; }
+  .orange { color: #c08324; }
+  .footer { margin-top: auto; padding-top: 2.5mm; border-top: .25mm solid #cedbd3; display: flex; align-items: center; justify-content: space-between; color: #7c908a; font-size: 7.8pt; letter-spacing: .04em; }
+  .pageno { font-weight: 700; color: #4e6f67; font-size: 8.5pt; }
+  .lead { font-size: 12pt; line-height: 1.75; color: #31564e; margin-bottom: 4mm; }
+
+  /* ---------- cover ---------- */
+  .cover { background: radial-gradient(ellipse at 84% 12%, #1b4f46 0%, #102b28 42%, #0a1d1b 100%); color: #f2faf7; }
+  .cover .inner { padding: 16mm 16mm 12mm; }
+  .cover-top { display: flex; justify-content: space-between; align-items: center; color: #a9c9c0; font-size: 8pt; letter-spacing: .18em; }
+  .cover-top .b { color: #f0b254; }
+  .cover-main { position: absolute; left: 16mm; top: 50mm; width: 113mm; }
+  .cover-kicker { display: inline-flex; padding: 2mm 4mm; border: .3mm solid rgba(144, 214, 195, .5); border-radius: 999px; color: #bcebdd; font-size: 9pt; letter-spacing: .12em; margin-bottom: 7mm; }
+  .cover h1 { margin: 0; font-size: 42pt; line-height: 1.23; letter-spacing: -.02em; font-weight: 800; color: #f7fffc; }
+  .cover h1 span { color: #84d8c0; }
+  .cover-lead { margin-top: 7mm; font-size: 14pt; line-height: 1.75; color: #d6ece5; }
+  .cover-chips { display: flex; flex-wrap: wrap; gap: 2.2mm; margin-top: 8mm; }
+  .cover-chips span { display: inline-block; padding: 1.8mm 3.4mm; border-radius: 999px; font-size: 8.8pt; background: rgba(113, 191, 170, .14); border: .25mm solid rgba(113, 191, 170, .35); color: #c8ede2; }
+  .cover-card { position: absolute; right: 16mm; top: 72mm; width: 61mm; background: #fbfaf4; border-radius: 5mm; padding: 3mm 3mm 3.5mm; box-shadow: 0 8mm 16mm rgba(0, 0, 0, .38); transform: rotate(1.5deg); }
+  .cover-card > img { display: block; width: 100%; height: auto; border-radius: 3mm; }
+  .cover-card-cap { display: flex; align-items: center; gap: 2.4mm; margin-top: 2.5mm; color: #1c3d38; }
+  .cover-card-cap .mini { width: 11mm; height: 11mm; border-radius: 50%; overflow: hidden; flex: none; background: #f0e7d6; }
+  .cover-card-cap .mini img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+  .cover-card-cap b { font-size: 11pt; }
+  .cover-card-cap small { font-size: 7.2pt; color: #6f837b; }
+  .cover-note { position: absolute; right: 19mm; top: 175mm; color: #9bc5b8; font-size: 8pt; text-align: right; line-height: 1.7; transform: rotate(1.5deg); }
+  .cover-bottom { position: absolute; left: 16mm; right: 16mm; bottom: 11mm; display: flex; justify-content: space-between; align-items: center; color: #8fb5aa; font-size: 8pt; letter-spacing: .06em; border-top: .25mm solid rgba(148, 199, 185, .25); padding-top: 3mm; }
+  .cover-bottom b { color: #e8b45f; font-size: 10pt; letter-spacing: .02em; }
+
+  /* ---------- one minute ---------- */
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 3.5mm; margin-top: 1mm; }
+  .mini-card { background: #fffdf7; border: .3mm solid #d8e3da; border-radius: 3.2mm; padding: 3.2mm 3.6mm 3mm; display: flex; gap: 3mm; align-items: flex-start; min-height: 22mm; }
+  .mini-card .num { flex: none; width: 8.4mm; height: 8.4mm; border-radius: 50%; background: #dcefe7; color: #16725f; font-size: 9.5pt; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .mini-card p { margin: 0; font-size: 9.8pt; line-height: 1.62; }
+  .mini-card b { color: #113f36; }
+  .quote-line { margin: 4.5mm 0 4mm; padding: 3.2mm 4.5mm; background: #e9f2e9; border-left: 1.2mm solid #4aa38e; border-radius: 0 2.4mm 2.4mm 0; font-size: 12pt; line-height: 1.6; color: #184d42; font-weight: 600; }
+  .context-shot { margin: 0; }
+  .context-shot img { display: block; width: 100%; border-radius: 3mm; border: .3mm solid #2e4843; }
+  .context-shot figcaption { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; font-size: 7.8pt; color: #6c837c; padding-top: 1.8mm; }
+  .context-shot figcaption b { color: #24564b; font-size: 8.6pt; }
+
+  /* ---------- shared split / figures ---------- */
+  .split { display: grid; grid-template-columns: 1fr 88mm; gap: 8mm; align-items: start; flex: 1; margin-top: 2mm; }
+  .split.wide-fig { grid-template-columns: 1fr 92mm; }
+  .fig { margin: 0; display: flex; flex-direction: column; align-items: center; }
+  .fig > img { display: block; width: 100%; height: auto; border-radius: 3mm; box-shadow: 0 2mm 6mm rgba(15, 44, 38, .22); border: .3mm solid #29403c; }
+  .fig figcaption { width: 100%; padding-top: 2mm; font-size: 7.6pt; color: #6c837c; line-height: 1.5; text-align: center; }
+  .fig figcaption b { color: #1a5146; }
+  .shot-narrow > img { border: 0; box-shadow: 0 2mm 5mm rgba(15, 44, 38, .22); }
+
+  .field-box { background: #fffdf7; border: .3mm solid #d8e3da; border-radius: 3.2mm; padding: 3.4mm 4mm; margin: 3mm 0; }
+  .field-box .label { display: inline-block; background: #dcefe7; color: #136b59; font-size: 8pt; font-weight: 700; padding: 1mm 2.4mm; border-radius: 999px; margin-bottom: 2mm; }
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 1.6mm 1.8mm; }
+  .tag-grid span { font-size: 8.6pt; color: #315c52; background: #f0f5ed; padding: 1.2mm 2.4mm; border-radius: 1.8mm; border: .25mm solid #dbe7dc; }
+  .bullet-list { margin: 0 0 3mm; padding: 0; list-style: none; }
+  .bullet-list li { position: relative; padding-left: 5.2mm; margin-bottom: 2.4mm; font-size: 10.2pt; line-height: 1.72; color: #294842; }
+  .bullet-list li:before { content: ""; position: absolute; left: .8mm; top: 3.1mm; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #47a38c; }
+  .bullet-list li b { color: #103e36; }
+  .pull { border-left: 1.1mm solid #e3a84a; background: #f7efdd; padding: 3mm 4mm; border-radius: 0 2.5mm 2.5mm 0; font-size: 10.8pt; line-height: 1.7; color: #5e4a22; margin: 3.5mm 0; }
+  .prec-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 1.7mm; margin: 2.5mm 0 3mm; }
+  .prec-chain span.item { background: #eff6f1; border: .25mm solid #c9ddd1; border-radius: 2mm; padding: 1.5mm 2.4mm; font-size: 8.6pt; color: #25584e; font-weight: 600; }
+  .prec-chain span.op { color: #c08324; font-weight: 800; }
+  .prec-chain span.item.first { background: #178773; color: #fff; border-color: #178773; }
+  .small { font-size: 8.6pt; color: #69827b; line-height: 1.65; }
+  .callout { margin-top: 3.5mm; background: #143b36; color: #d7f0e8; border-radius: 3mm; padding: 3.2mm 4mm; font-size: 9pt; line-height: 1.7; }
+  .callout b { color: #f2c878; }
+  .stat-row { display: flex; gap: 2.5mm; margin: 3mm 0; }
+  .stat { flex: 1; background: #fffdf7; border: .3mm solid #d8e3da; border-radius: 2.8mm; padding: 2.5mm 3mm; }
+  .stat b { display: block; font-size: 14pt; color: #178270; line-height: 1.2; }
+  .stat span { font-size: 7.6pt; color: #69827b; }
+
+  /* ---------- history page two-up ---------- */
+  .two-up { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; align-items: start; margin-top: 1mm; }
+  .two-up .fig > img { border: 0; box-shadow: 0 2mm 5mm rgba(15, 44, 38, .22); }
+  .arrow-cap { text-align: center; margin: 2.5mm 0 3mm; color: #487469; font-size: 10pt; letter-spacing: .04em; }
+  .arrow-cap b { color: #157a67; }
+
+  /* ---------- text cards ---------- */
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+  .tab-card { border-radius: 3.2mm; padding: 3.5mm 4mm; background: #fffdf7; border: .3mm solid #d8e3da; min-height: 34mm; }
+  .tab-card .t { display: flex; align-items: center; gap: 2mm; font-weight: 800; font-size: 12pt; color: #123e36; margin-bottom: 1.4mm; }
+  .tab-card .t .ic { width: 6.5mm; height: 6.5mm; display: inline-flex; align-items: center; justify-content: center; border-radius: 2mm; background: #dcefe7; color: #157864; font-size: 10pt; }
+  .tab-card p { font-size: 8.8pt; line-height: 1.65; margin: 0; color: #46675f; }
+  .step-list { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .step-list li { position: relative; padding: 0 0 3.2mm 12mm; min-height: 7mm; }
+  .step-list li:before { counter-increment: step; content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: -.3mm; width: 8.2mm; height: 8.2mm; border-radius: 50%; background: #178773; color: #fff; font-size: 8.6pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .step-list li b { display: block; color: #123e36; font-size: 10.2pt; margin-bottom: .3mm; }
+  .step-list li span { display: block; color: #4b6b62; font-size: 9.2pt; line-height: 1.6; }
+
+  .boundary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 3.5mm; margin-top: 1.5mm; }
+  .boundary { background: #fffdf7; border: .3mm solid #d8e3da; border-radius: 3mm; padding: 3mm 3.8mm; }
+  .boundary b { display: block; font-size: 10.2pt; color: #14483e; margin-bottom: .8mm; }
+  .boundary p { font-size: 9pt; line-height: 1.62; margin: 0; color: #47675f; }
+
+  .stage-grid { display: grid; grid-template-columns: 1.05fr 1.1fr .95fr; gap: 3.2mm; }
+  .stage { border-radius: 3mm; padding: 3.4mm 3.8mm; }
+  .stage h3 { font-size: 11.2pt; margin-bottom: 1.8mm; }
+  .stage ul { margin: 0; padding: 0; list-style: none; }
+  .stage li { position: relative; padding-left: 3.8mm; margin-bottom: 2mm; font-size: 8.7pt; line-height: 1.62; color: #315449; }
+  .stage li:before { content: ""; position: absolute; left: .2mm; top: 2.1mm; width: 1.5mm; height: 1.5mm; border-radius: 50%; background: #55a994; }
+  .stage.done { background: #e8f3ec; border: .3mm solid #c1dcd0; }
+  .stage.next { background: #f8efdc; border: .3mm solid #ead6a8; }
+  .stage.no { background: #eef1ef; border: .3mm solid #d2dcd6; }
+  .stage.no li:before { background: #9aaba3; }
+
+  .principles { counter-reset: prin; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; }
+  .principle { position: relative; padding-left: 11mm; font-size: 9.6pt; line-height: 1.65; color: #2e5148; }
+  .principle:before { counter-increment: prin; content: counter(prin, decimal-leading-zero); position: absolute; left: 0; top: 0; font-size: 12pt; font-weight: 800; color: #1a8a75; }
+
+  .faq { margin-top: 2mm; }
+  .faq .qa { margin-bottom: 3.2mm; }
+  .faq .q { font-weight: 700; color: #123e36; font-size: 10.1pt; margin-bottom: .5mm; }
+  .faq .q span { color: #1b8c76; margin-right: 1.5mm; }
+  .faq .a { font-size: 9.2pt; line-height: 1.68; color: #48675e; margin: 0; }
+
+  .end-mark { text-align: center; letter-spacing: .8em; color: #9bb3a9; font-size: 9pt; margin-top: 4mm; }
+</style>
+</head>
+<body>
+
+<!-- ============================== 01 COVER ============================== -->
+<div class="page cover">
+  <div class="inner">
+    <div class="cover-top"><span>PUBLIC DESIGN NOTE · 公开版</span><span class="b">2026.12.27 · v1.0</span></div>
+    <div class="cover-main">
+      <div class="cover-kicker">状态卡 × 本地副导演</div>
+      <h1>状态卡与<br><span>本地副导演</span></h1>
+      <div class="cover-lead">让云端主笔写得更连贯，<br>让本机模型在幕后做整理、提醒和润色。</div>
+      <div class="cover-chips"><span>两层记忆</span><span>先审阅再采纳</span><span>可撤销</span><span>全程本机</span></div>
+    </div>
+    <div class="cover-card">
+      <img src="assets/mao-card.png" alt="喵喵🐈角色卡">
+      <div class="cover-card-cap"><div class="mini"><img src="assets/mao-card.png" alt=""></div><div><b>喵喵🐈</b><br><small>本次功能截图的示例角色卡</small></div></div>
+    </div>
+    <div class="cover-note">只谈思路、分工与边界<br>不涉及底层实现</div>
+    <div class="cover-bottom"><span>一份写给普通读者的设计说明</span><b>思路 · 体验 · 边界</b><span>01</span></div>
+  </div>
+</div>
+
+<!-- ============================== 02 ONE MINUTE ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">01 · 一分钟版</span><span>公开思路说明</span></div>
+    <h2>先看这一页，就懂它在做什么</h2>
+    <div class="mini-grid">
+      <div class="mini-card"><div class="num">1</div><p><b>云端主笔照常写正文。</b>原来的云端模型、原来的聊天方式，都不变。</p></div>
+      <div class="mini-card"><div class="num">2</div><p><b>本地模型只做三件辅助。</b>整理状态卡、写导演便签、提润色候选。</p></div>
+      <div class="mini-card"><div class="num">3</div><p><b>记忆分两层。</b>当前状态卡记“此刻的场记”，长期稳定事实 ★ 记“希望一直保留的设定”。</p></div>
+      <div class="mini-card"><div class="num">4</div><p><b>所有建议都是候选。</b>你看过、点了采纳才生效，而且随时可以撤销。</p></div>
+      <div class="mini-card"><div class="num">5</div><p><b>全程本机。</b>不上传云端、不自动发送、不自动采纳、不碰主聊天配置。</p></div>
+      <div class="mini-card"><div class="num">6</div><p><b>目标很简单。</b>让故事在长对话里少忘事、少走样、更好改。</p></div>
+    </div>
+    <div class="quote-line">它不是替你想剧情，而是让故事走得更稳。</div>
+    <figure class="context-shot">
+      <img src="assets/context-mao.png" alt="喵喵🐈聊天界面实拍">
+      <figcaption><b>实拍 · 示例角色卡「喵喵🐈」</b><span>本文所有功能截图均来自该角色卡的隔离副本会话，未改动真实聊天与角色卡。</span></figcaption>
+    </figure>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">02</span></div>
+  </div>
+</div>
+
+<!-- ============================== 03 PROBLEM & ROLES ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">02 · 为什么这样设计</span><span>公开思路说明</span></div>
+    <h2>长篇对话，为什么容易走样？</h2>
+    <p class="lead">聊到几十轮之后，常常会出现几种熟悉的偏差：</p>
+    <div class="boundary-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="boundary"><b>前面约定好的事，过几轮就忘了</b><p>人物背景、承诺、物品状态慢慢对不上。</p></div>
+      <div class="boundary"><b>说话方式和主动性漂移</b><p>角色的语气、节奏、边界，悄悄变了一个人。</p></div>
+      <div class="boundary"><b>场景、时间对不上</b><p>上一轮在客厅，这一轮却默认还在门口。</p></div>
+      <div class="boundary"><b>想改文风，又怕牵动剧情</b><p>怕一改就改乱整段，只好将就着读。</p></div>
+    </div>
+    <p style="margin-top:3mm;">常见的办法是塞进更多设定，或者让模型更频繁地总结；但总结也可能把旧场景的过时信息带回来，越滚越乱。让本地模型直接写正文，又容易喧宾夺主。</p>
+    <h3 style="margin-top:2mm;">核心选择：云端主笔照常写，本地只做辅助</h3>
+    <div class="boundary-grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="boundary" style="background:#e8f3ec;border-color:#bcd8cb;"><b>主笔 · 负责创作</b><p>仍然使用你原来的云端模型与主聊天配置，正文由它完成。</p></div>
+      <div class="boundary"><b>场记 · 整理此刻</b><p>把最近发生的事整理成一张清晰的状态卡。</p></div>
+      <div class="boundary"><b>副导演 · 递小纸条</b><p>只在下一轮之前，给出 3–5 条简短的写作方向。</p></div>
+      <div class="boundary"><b>润色编辑 · 只改一小段</b><p>只在你选中的文字上，提一个文风改写候选。</p></div>
+    </div>
+    <div class="pull">把“连续性”拆成几件可控的小事，交给合适的角色；而不是做一个大而全的自动写手。</div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">03</span></div>
+  </div>
+</div>
+
+<!-- ============================== 04 STATE CARD ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">03 · 第一层记忆 · 当前场记</span><span>公开思路说明</span></div>
+    <h2>当前状态卡：<br>把「此刻」整理清楚</h2>
+    <div class="split">
+      <div>
+        <p>状态卡是一张随剧情更新的场记卡，回答一个问题：<strong>“此刻发生了什么？”</strong></p>
+        <div class="field-box">
+          <span class="label">它记这些</span>
+          <div class="tag-grid">
+            <span>现在的时间 / 地点</span><span>在场人物</span><span>人物关系</span><span>当前目标 / 约定</span><span>状态 / 伤势 / 意愿边界</span><span>重要物品与位置</span><span>未解伏笔 / 待办</span><span>世界或局势变化</span>
+          </div>
+        </div>
+        <ul class="bullet-list">
+          <li><b>只整理最近一段，重新写一张新卡。</b>不把旧卡一遍遍抄下去，过时信息就不容易“越滚越像真的”。</li>
+          <li><b>很久以前提过的细节会自然淡出。</b>这是“即时场记”的边界，不是遗漏；想一直记住的，放到长期稳定事实。</li>
+          <li><b>每一步都可控。</b>需要时再点「更新状态卡」；可以「暂停注入」，也能「撤销上次」（最多 5 步）。</li>
+        </ul>
+        <div class="callout"><b>建议节奏：</b>不必每轮都更新。剧情明显推进、换场景、立下重要约定或物品易手时，点一次就好。</div>
+      </div>
+      <figure class="fig">
+        <img src="screenshots/panel-state.png" alt="状态卡页实拍">
+        <figcaption><b>实拍 · 状态卡页（喵喵🐈）</b><br>三个页签默认停在「状态卡」；有导演便签候选时，对应页签旁亮起小黄点。</figcaption>
+      </figure>
+    </div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">04</span></div>
+  </div>
+</div>
+
+<!-- ============================== 05 LONG TERM ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">04 · 第二层记忆 · 长期设定</span><span>公开思路说明</span></div>
+    <h2>长期稳定事实 ★：<br>把「应该一直记住」留下来</h2>
+    <div class="split wide-fig">
+      <div>
+        <p>有些东西不该随最近窗口淡出：<strong>角色的身份背景、稳定的关系、长期的约定、不可动摇的边界。</strong></p>
+        <ul class="bullet-list">
+          <li><b>自己写：</b>一行一条，最多 30 条 / 每条 200 字内。</li>
+          <li><b>从当前卡挑选…</b>把状态卡里值得长期保留的句子勾出来，一键「加入所选」。</li>
+          <li><b>点「保存长期事实」后才生效。</b>保存在本会话里，不跨会话串味。</li>
+          <li><b>清空并保存</b>＝移除这一层、停止带入；<b>暂停注入</b>同时作用于两层。</li>
+        </ul>
+        <div class="pull">临时发生的状态，不应该悄悄变成永久设定。<br>值不值得长期保留，由你说了算。</div>
+        <div class="prec-chain"><span class="item first">最新用户消息</span><span class="op">＞</span><span class="item">当前状态卡</span><span class="op">＞</span><span class="item">长期稳定事实</span></div>
+        <p class="small">长期事实是背景底色；当前卡更接近此刻的真实；而你最新说出的话，永远最大。它不会自动从聊天里抓取，也不会被状态卡更新自动改写。</p>
+      </div>
+      <figure class="fig">
+        <img src="screenshots/panel-longterm-saved.png" alt="长期稳定事实实拍">
+        <figcaption><b>实拍 · 长期稳定事实 ★（喵喵🐈）</b><br>从当前状态卡挑选两条置顶，保存后显示「2 条 · 注入中」。</figcaption>
+      </figure>
+    </div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">05</span></div>
+  </div>
+</div>
+
+<!-- ============================== 06 DIRECTOR NOTE ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">05 · 导演便签</span><span>公开思路说明</span></div>
+    <h2>导演便签：<br>给下一轮的小纸条</h2>
+    <div class="split">
+      <div>
+        <p>点「写导演便签」，本地模型会参考：</p>
+        <ul class="bullet-list">
+          <li>当前状态卡</li>
+          <li>最近一段云端正文</li>
+          <li>上一句用户发言</li>
+          <li>输入框里<strong>已经打了但还没发</strong>的下一句（只作参考，不算已发生）</li>
+        </ul>
+        <p>它只给 <strong>3–5 条很短的方向</strong>：这一轮的节奏重心、人物的主动性与语气、必须延续的连续性、要避免的 OOC / 重复 / 抢跑。</p>
+        <p><strong>只给方向，不写正文，不新增剧情事实。</strong></p>
+        <div class="callout"><b>为什么“先想再写”？</b> 本地模型会先在内部完整推演一遍，再收成一百多字的便签。多花几秒，但方向通常更稳、更少敷衍；等待时可随时取消。</div>
+        <p class="small" style="margin-top:3mm;"><b>副导演偏好（仅本会话）</b>：例如“别替我的角色做决定；不要把某个角色写成一味被动顺从；少用比喻”。它只约束本地帮手的表达与方向，不改剧情事实，也不改你的状态卡或云端主配置。</p>
+      </div>
+      <figure class="fig">
+        <img src="screenshots/panel-director-draft.png" alt="导演便签候选实拍">
+        <figcaption><b>实拍 · 导演便签候选（喵喵🐈）</b><br>候选只供审阅：满意点「采纳，下一轮生效」，不满意可「丢弃便签」。</figcaption>
+      </figure>
+    </div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">06</span></div>
+  </div>
+</div>
+
+<!-- ============================== 07 DIRECTOR REVIEW ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">06 · 一次生效，原文可回看</span><span>公开思路说明</span></div>
+    <h2>采纳之后：<br>只用一次，但不会丢</h2>
+    <div class="stat-row">
+      <div class="stat"><b>刚采纳</b><span>绿色卡片显示完整原文、字数、采纳时间；发送前可「撤销采纳」。</span></div>
+      <div class="stat"><b>用过一次</b><span>下一轮云端正常生成时生效一次，之后自动退出，不常驻影响后文。</span></div>
+      <div class="stat"><b>随时回看</b><span>原文留在「最近用过的导演便签」里（最近 8 条），刷新、重开都还在。</span></div>
+    </div>
+    <div class="two-up">
+      <figure class="fig">
+        <img src="screenshots/panel-director-adopted.png" alt="已采纳的导演便签实拍">
+        <figcaption><b>① 已采纳的导演便签</b><br>不再是“已采纳 N 字”一句话，而是完整原文 + 采纳时间。</figcaption>
+      </figure>
+      <figure class="fig">
+        <img src="screenshots/panel-director-history.png" alt="最近用过的导演便签实拍">
+        <figcaption><b>② 最近用过的导演便签</b><br>生成结束自动清除后，仍可展开查看原文与使用时间。</figcaption>
+      </figure>
+    </div>
+    <div class="arrow-cap">丢弃或撤销的候选<b>不会</b>进入历史 · 一次性使用是刻意的：每一轮都重新看当下，而不是被旧纸条牵着走</div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">07</span></div>
+  </div>
+</div>
+
+<!-- ============================== 08 POLISH ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">07 · 润色</span><span>公开思路说明</span></div>
+    <h2>润色：<br>只改你选中的一小段</h2>
+    <div class="split">
+      <div>
+        <p>在正文里用鼠标选中一小段连续文字（<strong>2–500 字</strong>），切到「润色」页，点「润色选中段落」。本地模型会以当前状态卡为背景，给你一版更有画面感、更贴人物声线的改写候选。</p>
+        <div class="field-box">
+          <span class="label">面板里会看到三样东西</span>
+          <ul class="bullet-list" style="margin:0;">
+            <li><b>原文</b>：你选中的那一段</li>
+            <li><b>润色稿</b>：本地模型的改写候选</li>
+            <li><b>差异</b>：<span style="color:#a1333f;font-weight:700;">红色删除线＝删掉的原字</span>；<span style="color:#1b7c5c;font-weight:700;">绿色＝新增或改写的字</span></li>
+          </ul>
+        </div>
+        <ul class="bullet-list">
+          <li><b>满意再点「采纳替换原文」。</b>只替换你选中的那个片段（以及当前分支里的同一段），其他消息和其余正文一个字都不动。</li>
+          <li><b>不满意就丢弃候选</b>，或重新选一段再润色。</li>
+          <li><b>只做文风改写</b>：不新增剧情事实、不新增道具、不替你的角色做决定。</li>
+        </ul>
+        <div class="callout"><b>等待时</b>状态行实时显示「已等待 N 秒」，并出现「取消润色」：<br>取消不改正文，也不保存候选；已选中的句子保持选中。</div>
+      </div>
+      <figure class="fig shot-narrow">
+        <img src="screenshots/panel-polish-diff.png" alt="润色候选与差异实拍">
+        <figcaption><b>实拍 · 润色候选与差异（喵喵🐈）</b><br>43 字的开头句 → 52 字候选；差异区逐字标出删改。</figcaption>
+      </figure>
+    </div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">08</span></div>
+  </div>
+</div>
+
+<!-- ============================== 09 POLISH UNDO ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">08 · 可逆优先</span><span>公开思路说明</span></div>
+    <h2>采纳之后，<br>也留一步退路</h2>
+    <p class="lead" style="margin-bottom:2mm;">采纳润色后会出现「已采纳润色 · 可撤销」卡片。只要这条消息在那之后没有被你再编辑、重新生成或切换过分支，点<strong>「撤销本次润色」</strong>就能逐字还原成采纳前的原文。</p>
+    <div class="two-up">
+      <figure class="fig">
+        <img src="screenshots/panel-polish-undo.png" alt="采纳润色后可撤销实拍">
+        <figcaption><b>① 采纳后：可撤销条 + 同一份差异</b><br>「保留改动，不再显示」则收起撤销条、保留润色正文。</figcaption>
+      </figure>
+      <figure class="fig">
+        <img src="screenshots/panel-polish-timer.png" alt="润色等待与取消实拍">
+        <figcaption><b>② 等待中：实时计时 + 取消</b><br>点取消不会留下任何候选，更不会动正文。</figcaption>
+      </figure>
+    </div>
+    <div class="arrow-cap">只保留最近一次采纳 · 如果之后又改过这条消息，撤销会被<b>拒绝并说明原因</b>——宁可不动，也不乱改</div>
+    <p class="small" style="text-align:center;">撤销的是正文润色；若之后已经更新过状态卡，那属于另一份数据，用状态卡自己的「撤销上次」处理。</p>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">09</span></div>
+  </div>
+</div>
+
+<!-- ============================== 10 UI & RHYTHM ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">09 · 界面与节奏</span><span>公开思路说明</span></div>
+    <h2>三个页签，<br>把复杂收进该在的地方</h2>
+    <div class="three-col">
+      <div class="tab-card"><div class="t"><span class="ic">▣</span>状态卡</div><p>当前卡信息与更新 / 暂停 / 撤销；长期稳定事实 ★；查看当前卡。</p></div>
+      <div class="tab-card"><div class="t"><span class="ic">✎</span>导演便签</div><p>写便签、审阅候选、回看已采纳 / 最近用过的便签、副导演偏好。</p></div>
+      <div class="tab-card"><div class="t"><span class="ic">✦</span>润色</div><p>选中的文字、润色候选与差异、采纳与撤销。</p></div>
+    </div>
+    <div class="field-box" style="margin-top:3.5mm;">
+      <span class="label">界面小细节</span>
+      <ul class="bullet-list" style="margin:0;">
+        <li><b>吸顶头部</b>：向下滚动时，标题和页签停在顶部，随时可以换页。</li>
+        <li><b>小黄点提示</b>：有候选等待处理、或你已经选中文字时，对应页签旁亮起小黄点。</li>
+        <li><b>自动切页</b>：生成完成、采纳或撤销后，面板自己切到相关页签。</li>
+        <li><b>全局状态与取消</b>：等待、错误和「取消」始终显示在页签下方，不会被滚走。</li>
+      </ul>
+    </div>
+    <h3 style="margin-top:3mm;">建议的日常节奏</h3>
+    <ol class="step-list">
+      <li><b>平时</b><span>正常聊天，什么都不用管。</span></li>
+      <li><b>剧情明显推进、换场景、立下重要约定或物品易手时</b><span>去「状态卡」点一次「更新状态卡」。</span></li>
+      <li><b>隔一段时间，或想给某个设定上“保险”时</b><span>去「长期稳定事实 ★」把关键设定置顶。</span></li>
+      <li><b>想让下一轮更有方向，又不想自己动笔时</b><span>去「导演便签」写一张，看过再采纳。</span></li>
+      <li><b>哪句话读起来想改改文风时</b><span>选中它，去「润色」提候选、比较差异，再决定要不要。</span></li>
+    </ol>
+    <div class="pull" style="margin-top:1mm;">短对话、闲聊、或者当下已经很顺的时候，完全可以跳过更新——它不是必须每轮交的作业。</div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">10</span></div>
+  </div>
+</div>
+
+<!-- ============================== 11 PRIVACY / BOUNDARY ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">10 · 隐私、控制与边界</span><span>公开思路说明</span></div>
+    <h2>哪些事，<br>我们刻意不做</h2>
+    <div class="boundary-grid">
+      <div class="boundary"><b>本机优先</b><p>状态卡、导演便签、润色都只和本机模型打交道；不上传聊天内容，不改云端主聊天配置，不写记忆库。</p></div>
+      <div class="boundary"><b>看得见</b><p>状态卡与长期稳定事实会出现在酒馆的世界书面板里，你知道它们放在哪里，也能手动关掉或撤销。</p></div>
+      <div class="boundary"><b>可撤回</b><p>状态卡更新最多 5 步撤销；润色可逐字撤销；采纳的导演便签发送前可撤销；长期事实清空保存即停止生效。</p></div>
+      <div class="boundary"><b>按会话隔离</b><p>每个会话有自己的一套卡、长期事实、偏好与候选；暂停、更新、撤销只影响当前会话；复制聊天时一起复制到副本。</p></div>
+      <div class="boundary"><b>人工确认</b><p>不自动采纳任何候选、不自动替换正文、不自动发送消息、不自动续写。</p></div>
+      <div class="boundary"><b>不逞能</b><p>本地模型也会看错、写偏。状态卡只是场记，不是判决；导演便签只是建议，不是事实；任何冲突都以你的最新消息为准。</p></div>
+      <div class="boundary" style="grid-column: span 2;"><b>内容边界</b><p>面向成年人合意的虚构创作，保持中性、直接，不说教、不净化；不处理未成年人、真实人物或非合意暴力内容。群聊方向暂且搁置，目前只服务单聊。</p></div>
+    </div>
+    <div class="pull" style="margin-top:4mm;">每张卡、每段候选都能改、能丢、能撤——主动权始终在你手里。</div>
+    <div class="callout" style="margin-top:3mm;"><b>关于“隐私”的简单承诺：</b>辅助功能不会变成新的数据出口。你的聊天不会被发到别的云端服务，也不会悄悄写进记忆库。</div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">11</span></div>
+  </div>
+</div>
+
+<!-- ============================== 12 STATUS / NEXT ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">11 · 阶段总结与下一步</span><span>公开思路说明</span></div>
+    <h2>已经做到，<br>以及下一步在讨论什么</h2>
+    <div class="stage-grid">
+      <div class="stage done">
+        <h3>已经上线</h3>
+        <ul>
+          <li>任意单聊一键启用状态卡，每个会话独立</li>
+          <li>当前状态卡 + 长期稳定事实两层记忆</li>
+          <li>导演便签：先想再写、人工采纳、只生效一次、采纳后可看全文、用过后可回看、每会话可写偏好</li>
+          <li>润色：选中即改、差异高亮、采纳后撤销、等待可取消</li>
+          <li>吸顶三页签界面，状态、便签、润色各有自己的位置</li>
+        </ul>
+      </div>
+      <div class="stage next">
+        <h3>下一步在讨论（尚未开启）</h3>
+        <ul>
+          <li><b>自动准备候选</b>：云端主笔回复后，让本地模型在后台帮你准备状态卡候选或下一轮的便签草稿；仍然要你点一下才生效</li>
+          <li>先跑<b>影子模式</b>：只记录“什么时候会想触发”，不真正改动任何东西</li>
+          <li>本地两个模型都很占显存，不能同时常驻；不会默认每轮把两件事都自动跑一遍，而是按需排队、手动优先</li>
+        </ul>
+      </div>
+      <div class="stage no">
+        <h3>明确不做的事</h3>
+        <ul>
+          <li>不自动采纳润色，不自动替云端主笔改正文</li>
+          <li>不让本地模型做事实硬伤的最终仲裁</li>
+          <li>不为“同时开着两个模型”而降低质量</li>
+          <li>不自动发送、不自动续写、不碰主聊天配置与记忆库</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:6mm;">这一路走来的四个小阶段</h3>
+    <div class="field-box" style="margin-top:0;">
+      <div class="step-list" style="display:grid;grid-template-columns:1fr 1fr;grid-column-gap:6mm;">
+        <div style="display:contents">
+          <li><b>润色体验 + 副导演偏好</b><span>取消与计时、差异高亮、采纳后撤销、每会话偏好。</span></li>
+          <li><b>长期稳定事实 ★</b><span>第二层记忆：由你挑选、手动置顶、不随窗口淡出。</span></li>
+          <li><b>清晰的三页签界面</b><span>把状态、导演、润色分开；吸顶、黄点、自动切页。</span></li>
+          <li><b>导演便签回看</b><span>采纳后显示完整原文；用过后保留最近 8 条可回看。</span></li>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明</span><span class="pageno">12</span></div>
+  </div>
+</div>
+
+<!-- ============================== 13 PRINCIPLES + FAQ ============================== -->
+<div class="page">
+  <div class="inner">
+    <div class="topline"><span class="kicker">12 · 原则与问答</span><span>公开思路说明</span></div>
+    <h2>几条设计原则，<br>以及你可能想问的</h2>
+    <div class="principles">
+      <div class="principle"><b>主笔还是主笔。</b>本地模型只做幕后准备与整理。</div>
+      <div class="principle"><b>记忆分层，各司其职。</b>此刻的场记与长期的设定分开，不互相污染。</div>
+      <div class="principle"><b>候选而非代庖。</b>所有建议都经过人点一下才生效。</div>
+      <div class="principle"><b>可逆优先。</b>能撤销的就不靠提醒；不能安全撤销的，就明确拒绝。</div>
+      <div class="principle"><b>本地优先，隐私默认。</b>不把辅助变成新的数据出口。</div>
+      <div class="principle"><b>宁少勿错，宁缺勿滥。</b>不确定的信息不如不写，临时的状态不自动变永久。</div>
+      <div class="principle" style="grid-column:span 2;"><b>该省心的地方省心，该让人决定的地方不抢。</b></div>
+    </div>
+    <h3 style="margin-top:5mm;">常见问题</h3>
+    <div class="faq">
+      <div class="qa"><div class="q"><span>Q</span>会额外花钱或调用云端模型吗？</div><p class="a">不会。辅助功能只使用本机模型，不调用你的云端主聊天服务。</p></div>
+      <div class="qa"><div class="q"><span>Q</span>会不会拖慢正常聊天？</div><p class="a">只有你主动点「更新状态卡」「写导演便签」「润色」时才会运行本地模型，平时不占资源。刚启动或刚切换过模型时，第一个请求需要等它加载几秒，界面会显示等待秒数，也可以取消。</p></div>
+      <div class="qa"><div class="q"><span>Q</span>状态卡和主世界书、角色卡是什么关系？</div><p class="a">各管各的：主世界书和角色卡是原始设定，状态卡是随剧情更新的场记，长期稳定事实是你额外挑选的记忆保险。冲突时以你的最新消息为准。</p></div>
+      <div class="qa"><div class="q"><span>Q</span>长期稳定事实会自动增加吗？</div><p class="a">不会。必须由你挑选或手动写，再点保存。这样能避免一时的剧情状态被悄悄固化成“永久设定”。</p></div>
+      <div class="qa"><div class="q"><span>Q</span>本地模型给错了怎么办？</div><p class="a">改它、丢它，或者用「撤销上次」。它只是辅助记录与建议，不是判决；你的最新消息始终最大。</p></div>
+      <div class="qa"><div class="q"><span>Q</span>以后可以完全自动吗？</div><p class="a">自动准备候选是在讨论中的下一步，并且也会保留人工确认。不会走向自动发送或自动替换正文。</p></div>
+    </div>
+    <div class="end-mark">· 完 ·</div>
+    <div class="footer"><span>状态卡与本地副导演 · 公开思路说明 · 2026.12.27</span><span class="pageno">13</span></div>
+  </div>
+</div>
+
+</body>
+</html>
